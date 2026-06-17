@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=750, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
 <title>宁马城际 · 通勤新选择</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
@@ -527,13 +527,7 @@
     to { transform: translateX(850px); }
   }
 
-  /* 响应式缩放 */
-  @media (max-width: 750px) {
-    #app { width: 100vw; height: 177.87vw; }
-  }
-  @media (max-height: 1334px) {
-    #app { transform-origin: top center; }
-  }
+  /* 响应式缩放由 JS resizeApp 处理 */
 </style>
 </head>
 <body>
@@ -908,14 +902,26 @@ function stopTimer() {
 // ===== 自适应缩放 =====
 function resizeApp() {
   const app = document.getElementById('app');
-  const ww = window.innerWidth;
-  const wh = window.innerHeight;
-  const scale = Math.min(ww / 750, wh / 1334);
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const scale = Math.min(vw / 750, vh / 1334);
   if (scale < 1) {
     app.style.transform = `scale(${scale})`;
-    app.style.transformOrigin = 'top center';
+    app.style.transformOrigin = 'top left';
+    // Center horizontally when viewport is wider than scaled app
+    const scaledW = 750 * scale;
+    app.style.marginLeft = Math.max(0, (vw - scaledW) / 2) + 'px';
+    app.style.marginTop = '0';
+    app.style.marginRight = '0';
+    // Set body height to match scaled app so it doesn't overflow
+    document.body.style.height = (1334 * scale) + 'px';
   } else {
     app.style.transform = 'none';
+    app.style.transformOrigin = '';
+    app.style.marginLeft = 'auto';
+    app.style.marginTop = '0';
+    app.style.marginRight = 'auto';
+    document.body.style.height = '';
   }
 }
 window.addEventListener('resize', resizeApp);
